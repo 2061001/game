@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ko">
 
@@ -45,209 +46,216 @@
             [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
         ];
 
-        function drawMap(){
-            for(let row =0; row<map.length;row ++){
-                for(let col=0; col<map[row].length;col++){
+        function drawMap() {
+            for (let row = 0; row < map.length; row++) {
+                for (let col = 0; col < map[row].length; col++) {
                     const tile = map[row][col];
-                    if(tile == 0) ctx.fillStyle = "#7ac943";
-                    if(tile == 1) ctx.fillStyle = "#5a3a1a";
-                    if(tile == 2) ctx.fillStyle = "#3498bd";
-                    ctx.fillRect(col*tileSize,row*tileSize,tileSize,tileSize);
+
+                    if (tile == 0) ctx.fillStyle = "#7ac943";
+                    if (tile == 1) ctx.fillStyle = "#5a3a1a";
+                    if (tile == 2) ctx.fillStyle = "#3498bd";
+
+                    ctx.fillRect(col * tileSize, row * tileSize, tileSize, tileSize);
                     ctx.strokeStyle = "#777";
-                    ctx.strokeRect(col*tileSize,row*tileSize,tileSize,tileSize);
+                    ctx.strokeRect(col * tileSize, row * tileSize, tileSize, tileSize);
                 }
             }
         }
-        //drawMap();
 
-        const npc = {x:480,y:280,width:32,height:32};
+        const npc = { x: 480, y: 280, width: 32, height: 32 };
 
-        function drawNpc(){
+        function drawNpc() {
             ctx.fillStyle = "purple";
-            ctx.fillRect(npc.x,npc.y,npc.width,npc.height);
+            ctx.fillRect(npc.x, npc.y, npc.width, npc.height);
+
             ctx.fillStyle = "white";
-            ctx.fillRect(npc.x+7,npc.y+8,5,5);
-            ctx.fillRect(npc.x +20 , npc.y+8,5,5);
-            if(isNearNPC() && !gameClear ){
+            ctx.fillRect(npc.x + 7, npc.y + 8, 5, 5);
+            ctx.fillRect(npc.x + 20, npc.y + 8, 5, 5);
+
+            if (isNearNPC() && !gameClear) {
                 ctx.fillStyle = "black";
                 ctx.font = "17px Arial";
-                ctx.fillText("Space",npc.x-5,npc.y-8);
+                ctx.fillText("Space", npc.x - 5, npc.y - 8);
             }
-
         }
 
-        const player = {x:80,y:80,width:28,height:28,speed:2};
+        const player = { x: 80, y: 80, width: 28, height: 28, speed: 2 };
 
-        function drawPlayer(){
+        function drawPlayer() {
             ctx.fillStyle = "red";
             ctx.fillRect(player.x, player.y, player.width, player.height);
+
             ctx.fillStyle = "white";
-            ctx.fillRect(player.x+6, player.y+8,5,5);
-            ctx.fillRect(player.x+17,player.y + 8,5,5);
+            ctx.fillRect(player.x + 6, player.y + 8, 5, 5);
+            ctx.fillRect(player.x + 17, player.y + 8, 5, 5);
         }
+
         const monsters = [
-    {
-        x: 140,
-        y: 240,
-        width: 28,
-        height: 28,
-        speed: 2,
-        dx: 1,
-        dy: 0
-    },
-    {
-        x: 520,
-        y: 240,
-        width: 28,
-        height: 28,
-        speed: 2,
-        dx: 0,
-        dy: 1
-    }
-];
-    function drawMonsters() {
-    for (let monster of monsters) {
-        // 몬스터 몸통
-        ctx.fillStyle = "green";
-        ctx.fillRect(
-            monster.x,
-            monster.y,
-            monster.width,
-            monster.height
-        );
+            {
+                x: 140,
+                y: 240,
+                width: 28,
+                height: 28,
+                speed: 2,
+                dx: 1,
+                dy: 0
+            },
+            {
+                x: 520,
+                y: 240,
+                width: 28,
+                height: 28,
+                speed: 2,
+                dx: 0,
+                dy: 1
+            }
+        ];
 
-        // 눈
-        ctx.fillStyle = "white";
-        ctx.fillRect(monster.x + 5, monster.y + 7, 6, 6);
-        ctx.fillRect(monster.x + 17, monster.y + 7, 6, 6);
+        function drawMonsters() {
+            for (let monster of monsters) {
+                // 몬스터 몸통
+                ctx.fillStyle = "green";
+                ctx.fillRect(
+                    monster.x,
+                    monster.y,
+                    monster.width,
+                    monster.height
+                );
 
-        // 입
-        ctx.fillStyle = "black";
-        ctx.fillRect(monster.x + 9, monster.y + 19, 10, 3);
-    }
+                // 눈
+                ctx.fillStyle = "white";
+                ctx.fillRect(monster.x + 5, monster.y + 7, 6, 6);
+                ctx.fillRect(monster.x + 17, monster.y + 7, 6, 6);
+
+                // 입
+                ctx.fillStyle = "black";
+                ctx.fillRect(monster.x + 9, monster.y + 19, 10, 3);
+            }
         }
-    function updateMonsters() {
-    if (gameOver || gameClear) return;
 
-    for (let monster of monsters) {
-        let nextX = monster.x + monster.dx * monster.speed;
-        let nextY = monster.y + monster.dy * monster.speed;
+        function updateMonsters() {
+            if (gameOver || gameClear) return;
 
-        if (isBlocked(nextX, nextY, monster.width, monster.height)) {
-            // 이동 방향 반대로 변경
-            monster.dx *= -1;
-            monster.dy *= -1;
-        } else {
-            monster.x = nextX;
-            monster.y = nextY;
+            for (let monster of monsters) {
+                let nextX = monster.x + monster.dx * monster.speed;
+                let nextY = monster.y + monster.dy * monster.speed;
+
+                if (isBlocked(nextX, nextY, monster.width, monster.height)) {
+                    // 이동 방향 반대로 변경
+                    monster.dx *= -1;
+                    monster.dy *= -1;
+                } else {
+                    monster.x = nextX;
+                    monster.y = nextY;
+                }
+            }
         }
-    }
-    }
+
         function isBlocked(x, y, width, height) {
-        const left = Math.floor(x / tileSize);
-        const right = Math.floor((x + width - 1) / tileSize);
-        const top = Math.floor(y / tileSize);
-        const bottom = Math.floor((y + height - 1) / tileSize);
+            const left = Math.floor(x / tileSize);
+            const right = Math.floor((x + width - 1) / tileSize);
+            const top = Math.floor(y / tileSize);
+            const bottom = Math.floor((y + height - 1) / tileSize);
 
-        if (
-            left < 0 ||
-            right >= map[0].length ||
-            top < 0 ||
-            bottom >= map.length
-        ) {
-            return true;
-        }
-
-        return (
-            map[top][left] !== 0 ||
-            map[top][right] !== 0 ||
-            map[bottom][left] !== 0 ||
-            map[bottom][right] !== 0
-        );
-    }
-        function checkMonsterCollision() {
-    if (gameOver || gameClear) return;
-
-    if (damageCooldown > 0) {
-        damageCooldown--;
-        return;
-    }
-
-    for (let monster of monsters) {
-        const dx = player.x + player.width / 2 -
-                   (monster.x + monster.width / 2);
-
-        const dy = player.y + player.height / 2 -
-                   (monster.y + monster.height / 2);
-
-        if (
-            Math.abs(dx) < (player.width + monster.width) / 2 &&
-            Math.abs(dy) < (player.height + monster.height) / 2
-        ) {
-            playerHP--;
-
-            damageCooldown = 60;
-
-            if (playerHP <= 0) {
-                playerHP = 0;
-                gameOver = true;
+            if (
+                left < 0 ||
+                right >= map[0].length ||
+                top < 0 ||
+                bottom >= map.length
+            ) {
+                return true;
             }
 
-            break;
+            return (
+                map[top][left] !== 0 ||
+                map[top][right] !== 0 ||
+                map[bottom][left] !== 0 ||
+                map[bottom][right] !== 0
+            );
         }
-    }
-}
-    function drawHP() {
-    ctx.fillStyle = "black";
-    ctx.font = "18px Arial";
 
-    ctx.fillText("체력: " + playerHP + "/3", 480, 435);
-}
-function drawGameOver() {
-    if (!gameOver) return;
+        function checkMonsterCollision() {
+            if (gameOver || gameClear) return;
 
-    ctx.fillStyle = "rgba(0,0,0,0.7)";
-    ctx.fillRect(0, 0, 640, 400);
+            if (damageCooldown > 0) {
+                damageCooldown--;
+                return;
+            }
 
-    ctx.fillStyle = "white";
-    ctx.textAlign = "center";
+            for (let monster of monsters) {
+                const dx = player.x + player.width / 2 -
+                    (monster.x + monster.width / 2);
 
-    ctx.font = "36px Arial";
-    ctx.fillText("GAME OVER", 320, 190);
+                const dy = player.y + player.height / 2 -
+                    (monster.y + monster.height / 2);
 
-    ctx.font = "20px Arial";
-    ctx.fillText("몬스터에게 당했습니다!", 320, 235);
-    ctx.fillText("R을 눌러 다시 시작", 320, 275);
+                if (
+                    Math.abs(dx) < (player.width + monster.width) / 2 &&
+                    Math.abs(dy) < (player.height + monster.height) / 2
+                ) {
+                    playerHP--;
 
-    ctx.textAlign = "left";
-}
+                    damageCooldown = 60;
 
-        //drawPlayer();
-       // drawNpc();
+                    if (playerHP <= 0) {
+                        playerHP = 0;
+                        gameOver = true;
+                    }
+
+                    break;
+                }
+            }
+        }
+
+        function drawHP() {
+            ctx.fillStyle = "black";
+            ctx.font = "18px Arial";
+
+            ctx.fillText("체력: " + playerHP + "/3", 480, 435);
+        }
+
+        function drawGameOver() {
+            if (!gameOver) return;
+
+            ctx.fillStyle = "rgba(0,0,0,0.7)";
+            ctx.fillRect(0, 0, 640, 400);
+
+            ctx.fillStyle = "white";
+            ctx.textAlign = "center";
+
+            ctx.font = "36px Arial";
+            ctx.fillText("GAME OVER", 320, 190);
+
+            ctx.font = "20px Arial";
+            ctx.fillText("몬스터에게 당했습니다!", 320, 235);
+            ctx.fillText("R을 눌러 다시 시작", 320, 275);
+
+            ctx.textAlign = "left";
+        }
 
         const keys = {};
 
-        document.addEventListener("keydown",function(event){
+        document.addEventListener("keydown", function (event) {
             keys[event.key] = true;
 
-            if(event.key.startsWith("Arrow") || event.code ==="Space"){
+            if (event.key.startsWith("Arrow") || event.code === "Space") {
                 event.preventDefault();
             }
-            if(event.repeat) return;
 
-            if(event.code ==="Space") talkToNPC();
+            if (event.repeat) return;
 
-            if(event.key === "r"|| event.key ==="R") location.reload();
+            if (event.code === "Space") talkToNPC();
+
+            if (event.key === "r" || event.key === "R") location.reload();
         });
 
-        document.addEventListener("keyup",function(event){
+        document.addEventListener("keyup", function (event) {
             keys[event.key] = false;
-
         });
 
-        function movePlayer(){
-            if(showDialog || gameClear || gameOver) return;
-            if(showDialog || gameClear) return;
+        function movePlayer() {
+            if (showDialog || gameClear || gameOver) return;
+
             let nextx = player.x;
             let nexty = player.y;
 
@@ -255,163 +263,214 @@ function drawGameOver() {
             if (keys["ArrowRight"]) nextx += player.speed;
             if (keys["ArrowUp"]) nexty -= player.speed;
             if (keys["ArrowDown"]) nexty += player.speed;
-            
-            if (!isWall(nextx,player.y))player.x = nextx;
-            if (!isWall (player.x,nexty))player.y = nexty;
 
+            if (!isWall(nextx, player.y)) player.x = nextx;
+            if (!isWall(player.x, nexty)) player.y = nexty;
         }
 
-        function isWall(x,y){
-            const left = Math.floor(x/tileSize);
-            const right = Math.floor((x+player.width-1)/tileSize);
-            const top = Math.floor(y/tileSize);
-            const bottom = Math.floor((y+player.height-1)/tileSize);
-            
-            if(left <0 || right >=map[0].length || !map[top] || !map[bottom]) return true;
-            return map[top][left] === 1 || map[top][right] ===1 || map[bottom][left] ===1 || map[bottom][right]===1;
+        function isWall(x, y) {
+            const left = Math.floor(x / tileSize);
+            const right = Math.floor((x + player.width - 1) / tileSize);
+            const top = Math.floor(y / tileSize);
+            const bottom = Math.floor((y + player.height - 1) / tileSize);
+
+            if (left < 0 || right >= map[0].length || !map[top] || !map[bottom]) return true;
+
+            return map[top][left] === 1 ||
+                map[top][right] === 1 ||
+                map[bottom][left] === 1 ||
+                map[bottom][right] === 1;
         }
 
-        function isNearNPC(){
-            const dx = player.x + player.width/2 - (npc.x + npc.width/2);
-            const dy = player.y + player.height/2 - (npc.y + npc.height/2);
-            return Math.sqrt(dx*dx +dy*dy) < 70;
+        function isNearNPC() {
+            const dx = player.x + player.width / 2 - (npc.x + npc.width / 2);
+            const dy = player.y + player.height / 2 - (npc.y + npc.height / 2);
+
+            return Math.sqrt(dx * dx + dy * dy) < 70;
         }
 
-        const gems =[{x:140, y :300, taken:false},
-            {x:340,y:180,taken:false},
-            {x:580,y:60,taken:false}
-        ]
+        const gems = [
+            { x: 140, y: 300, taken: false },
+            { x: 340, y: 180, taken: false },
+            { x: 580, y: 60, taken: false }
+        ];
+
+        // 체력 회복 물약
+        const potions = [
+            { x: 220, y: 120, taken: false },
+            { x: 560, y: 300, taken: false }
+        ];
 
         let questStarted = false;
         let gemCount = 0;
         let showDialog = false;
         let message = "";
 
-        function drawInfo(){
-    ctx.fillStyle = "white";
-    ctx.fillRect(0,400,640,80);
+        function drawInfo() {
+            ctx.fillStyle = "white";
+            ctx.fillRect(0, 400, 640, 80);
 
-    ctx.fillStyle = "black";
-    ctx.font = "18px Arial";
-    ctx.fillText("보석: " + gemCount + "/3",20,435);
-
-    let goal = questStarted ? "보석을 모으세요" : "NPC를 만나세요";
-
-    if(gemCount === 3) {
-        goal = "NPC에게 돌아가세요";
-    }
-
-    ctx.fillText(goal,170,435);
-
-    ctx.font = "14px Arial";
-    ctx.fillText("방향키 이동 / Space 대화 / R 재시작",20,465);
-}
-
-       function talkToNPC(){
-            if(gameOver) return;
-            if(gameClear) return;
-
-         if(showDialog){
-            showDialog = false;
-            return;
-        }
-
-        if(!isNearNPC()) return;
-
-        if(!questStarted){
-            questStarted = true;
-            message = "보석 3개를 찾아서 다시 와줘!";
-        }
-        else if(gemCount === 3){
-            gameClear = true;
-            message = "축하해! 퀘스트 완료!";
-        }
-        else{
-            message = "보석이 " + (3-gemCount) + "개 남았어!";
-        }
-
-        showDialog = true;
-        }
-
-        function drawDialog(){
-            if(!showDialog) return;
             ctx.fillStyle = "black";
-            ctx.fillRect(40,330,560,100);
+            ctx.font = "18px Arial";
+            ctx.fillText("보석: " + gemCount + "/3", 20, 435);
+
+            let goal = questStarted ? "보석을 모으세요" : "NPC를 만나세요";
+
+            if (gemCount === 3) {
+                goal = "NPC에게 돌아가세요";
+            }
+
+            ctx.fillText(goal, 170, 435);
+
+            ctx.font = "14px Arial";
+            ctx.fillText("방향키 이동 / Space 대화 / R 재시작", 20, 465);
+        }
+
+        function talkToNPC() {
+            if (gameOver) return;
+            if (gameClear) return;
+
+            if (showDialog) {
+                showDialog = false;
+                return;
+            }
+
+            if (!isNearNPC()) return;
+
+            if (!questStarted) {
+                questStarted = true;
+                message = "보석 3개를 찾아서 다시 와줘!";
+            }
+            else if (gemCount === 3) {
+                gameClear = true;
+                message = "축하해! 퀘스트 완료!";
+            }
+            else {
+                message = "보석이 " + (3 - gemCount) + "개 남았어!";
+            }
+
+            showDialog = true;
+        }
+
+        function drawDialog() {
+            if (!showDialog) return;
+
+            ctx.fillStyle = "black";
+            ctx.fillRect(40, 330, 560, 100);
+
             ctx.fillStyle = "white";
             ctx.font = "18px Arial";
-            ctx.fillText("NPC: "+ message ,60,390);
-            ctx.fillText("space: 닫기 ",60,410 );
-
+            ctx.fillText("NPC: " + message, 60, 390);
+            ctx.fillText("space: 닫기 ", 60, 410);
         }
 
-        function drawGems(){
-            if(!questStarted) return;
-            for(let gem of gems){
-                if(gem.taken) continue;
+        function drawGems() {
+            if (!questStarted) return;
+
+            for (let gem of gems) {
+                if (gem.taken) continue;
+
                 ctx.fillStyle = "gold";
-                ctx.fillRect(gem.x -10,gem.y -10 ,20,20);
+                ctx.fillRect(gem.x - 10, gem.y - 10, 20, 20);
             }
         }
-        function checkGems(){
-            if(!questStarted || showDialog || gameClear) return;
 
-            for(let gem of gems){
-                const dx = player.x + player.width/2 -gem.x;
-                const dy = player.y +player.height/2 - gem.y;
-                const distance = Math.sqrt(dx*dx + dy*dy);
+        function checkGems() {
+            if (!questStarted || showDialog || gameClear) return;
 
-                if(!gem.taken && distance <25){
-                    gem.taken =true;
+            for (let gem of gems) {
+                const dx = player.x + player.width / 2 - gem.x;
+                const dy = player.y + player.height / 2 - gem.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+
+                if (!gem.taken && distance < 25) {
+                    gem.taken = true;
                     gemCount++;
                 }
             }
         }
 
-        function drawClear(){
-            if(!gameClear) return;
+        // 물약 그리기
+        function drawPotions() {
+            for (let potion of potions) {
+                if (potion.taken) continue;
 
-            ctx.fillStyle ="white";
-            ctx.fillRect(70,130,500,180);
+                ctx.fillStyle = "red";
+                ctx.fillRect(potion.x - 10, potion.y - 10, 20, 20);
+
+                ctx.fillStyle = "white";
+                ctx.fillRect(potion.x - 3, potion.y - 7, 6, 14);
+                ctx.fillRect(potion.x - 7, potion.y - 3, 14, 6);
+            }
+        }
+
+        // 물약 획득 및 체력 회복
+        function checkPotions() {
+            if (gameOver || gameClear) return;
+
+            for (let potion of potions) {
+                const dx = player.x + player.width / 2 - potion.x;
+                const dy = player.y + player.height / 2 - potion.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+
+                if (!potion.taken && distance < 25 && playerHP < 3) {
+                    potion.taken = true;
+                    playerHP++;
+                }
+            }
+        }
+
+        function drawClear() {
+            if (!gameClear) return;
+
+            ctx.fillStyle = "white";
+            ctx.fillRect(70, 130, 500, 180);
+
             ctx.strokeStyle = "black";
-            ctx.strokeRect (70,130,500,180);
+            ctx.strokeRect(70, 130, 500, 180);
+
             ctx.textAlign = "center";
             ctx.fillStyle = "black";
+
             ctx.font = "32px Arial";
-            ctx.fillText("게임 클리어",320,200);
-            ctx.font="20px Arial";
-            ctx.fillText("보석 3개 수집 성공!",320,245);
-            ctx.fillText("R 을 눌러 재시작",320,280);
+            ctx.fillText("게임 클리어", 320, 200);
+
+            ctx.font = "20px Arial";
+            ctx.fillText("보석 3개 수집 성공!", 320, 245);
+            ctx.fillText("R 을 눌러 재시작", 320, 280);
+
             ctx.textAlign = "left";
-
         }
+
         function gameLoop() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-        movePlayer();
+            movePlayer();
 
-        updateMonsters();
-        checkMonsterCollision();
+            updateMonsters();
+            checkMonsterCollision();
 
-        checkGems();
+            checkGems();
+            checkPotions();
 
-        drawMap();
-        drawGems();
-        drawMonsters();
-        drawNpc();
-        drawPlayer();
+            drawMap();
+            drawGems();
+            drawPotions();
+            drawMonsters();
+            drawNpc();
+            drawPlayer();
 
-        drawInfo();
-        drawHP();
-        drawDialog();
-        drawClear();
-        drawGameOver();
+            drawInfo();
+            drawHP();
+            drawDialog();
+            drawClear();
+            drawGameOver();
 
-        requestAnimationFrame(gameLoop);
+            requestAnimationFrame(gameLoop);
         }
 
-gameLoop();
-        
         gameLoop();
+
     </script>
 </body>
 
